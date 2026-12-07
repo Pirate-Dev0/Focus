@@ -345,6 +345,34 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .ds.on .ds-wd { color: var(--text); }
 .ds.on:not(.done):not(.is-today) .ds-dot { border-color: var(--text-2); color: var(--text); }
 
+/* Navigation entre les semaines */
+.week-nav { margin: 0 0 6px; }
+.week-nav-head { display: flex; align-items: center; gap: 4px; margin: 2px 2px 8px; }
+.week-nav-label { flex: 1; font-size: 13px; font-weight: 600; color: var(--text-3); letter-spacing: -0.005em; }
+.week-nav-today { height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--text); background: color-mix(in srgb, var(--text) 9%, var(--bg)); margin-right: 2px; }
+.week-nav-arrow { width: 30px; height: 30px; color: var(--text-3); }
+.week-nav .day-strip { margin: 0; touch-action: pan-y; }
+.day-strip.slide-prev { animation: weekPrev .26s var(--ease); }
+.day-strip.slide-next { animation: weekNext .26s var(--ease); }
+@keyframes weekPrev { from { transform: translateX(-18%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes weekNext { from { transform: translateX(18%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Jours passés : un peu plus discrets */
+.ds.past:not(.on) .ds-wd { opacity: .75; }
+.ds.past:not(.done):not(.on) .ds-dot { color: var(--text-3); }
+/* Jour passé pas bouclé : arc de ce qui a été fait */
+.ds.partial .ds-dot {
+  border-color: transparent;
+  background:
+    linear-gradient(color-mix(in srgb, var(--text) 7%, var(--bg)), color-mix(in srgb, var(--text) 7%, var(--bg))) padding-box,
+    conic-gradient(var(--accent) calc(var(--p) * 1turn), var(--border-strong) 0) border-box;
+}
+.ds.partial.on:not(.done) .ds-dot {
+  border-color: transparent;
+  background:
+    linear-gradient(color-mix(in srgb, var(--text) 11%, var(--bg)), color-mix(in srgb, var(--text) 11%, var(--bg))) padding-box,
+    conic-gradient(var(--accent) calc(var(--p) * 1turn), var(--border-strong) 0) border-box;
+}
+
 .home-section .section-title { font-size: 15px; font-weight: 650; color: var(--text); margin: 22px 2px 10px; letter-spacing: -0.01em; }
 .sub-label { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-3); margin: 0 4px 6px; }
 .done-toggle { margin: 12px 0 6px; padding: 6px 4px; }

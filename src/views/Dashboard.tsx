@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, Clock, Dumbbell, Eye, EyeOff, Flame, FolderKanban, Plus, Settings, SlidersHorizontal, Snowflake, Wallet, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock, Dumbbell, Eye, EyeOff, Flame, FolderKanban, Plus, Settings, SlidersHorizontal, Snowflake, Wallet, Zap } from 'lucide-react';
 import { update, useAppState } from '../store';
 import { go } from '../router';
 import { Field, NumInput, Progress, Sheet, Sparkline } from '../components/ui';
@@ -54,10 +54,10 @@ export default function Dashboard() {
   const total = open.length + doneToday.length + habitsDue.length;
   const achieved = doneToday.length + habitsDone;
 
-  const title = isToday ? "Aujourd'hui" : daysBetween(t, day) === 1 ? 'Demain' : parseDate(day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' });
+  const title = isToday ? "Aujourd'hui" : daysBetween(t, day) === 1 ? 'Demain' : daysBetween(t, day) === -1 ? 'Hier' : parseDate(day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' });
   // sous le titre : la date du jour affiché, ou l'écart quand le titre la donne déjà
   const gap = daysBetween(t, day);
-  const dateLabel = isToday || gap === 1
+  const dateLabel = isToday || gap === 1 || gap === -1
     ? parseDate(day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
     : gap > 0 ? `Dans ${gap} jours` : `Il y a ${-gap} jour${gap < -1 ? 's' : ''}`;
 
@@ -126,40 +126,87 @@ function DayRing({ value, total }: { value: number; total: number }) {
   );
 }
 
-/* ---------- Bande des 7 jours ---------- */
+/* ---------- Bande de la semaine (lundi → dimanche) ---------- */
+// Lundi de la semaine qui contient `d`
+const mondayOf = (d: string) => addDays(d, -((parseDate(d).getDay() + 6) % 7));
+
 function DayStrip({ day, onPick }: { day: string; onPick: (d: string) => void }) {
   const s = useAppState();
   const t = today();
-  const days = Array.from({ length: 7 }, (_, i) => addDays(t, i));
+  const monday = mondayOf(day);
+  const thisMonday = mondayOf(t);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const weekGap = Math.round(daysBetween(thisMonday, monday) / 7);
+  const [dir, setDir] = useState<'prev' | 'next' | ''>('');
+  const touch = useRef<{ x: number; y: number } | null>(null);
+
+  // Changer de semaine : on garde le même jour de la semaine, sauf si on retombe sur la semaine en cours → aujourd'hui
+  const shiftWeek = (n: number) => {
+    const target = addDays(day, n * 7);
+    setDir(n < 0 ? 'prev' : 'next');
+    onPick(mondayOf(target) === thisMonday ? t : target);
+  };
+  const backToToday = () => { setDir(monday < thisMonday ? 'next' : 'prev'); onPick(t); };
+
+  const label = weekGap === 0 ? 'Cette semaine'
+    : weekGap === -1 ? 'Semaine dernière'
+    : weekGap === 1 ? 'Semaine prochaine'
+    : `Semaine du ${parseDate(monday).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '')}`;
+
   return (
-    <div className="day-strip" role="tablist">
-      {days.map((d) => {
-        const n = openTasksFor(s.tasks, d).length;
-        // journée bouclée : tout ce qui était prévu (habitudes + tâches) est fait
-        const habits = s.habits.filter((h) => !h.archived && habitDueOn(h, d));
-        const total = n + habits.length + s.tasks.filter((x) => doneOn(x, d)).length;
-        const achieved = habits.filter((h) => isHabitDone(h, d)).length + s.tasks.filter((x) => doneOn(x, d)).length;
-        const complete = total > 0 && achieved === total;
-        const wd = parseDate(d).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '');
-        return (
-          <button
-            key={d}
-            role="tab"
-            aria-selected={d === day}
-            aria-label={`${dayShort(d)} ${parseDate(d).getDate()}${complete ? ', journée terminée' : n ? `, ${n} tâche${n > 1 ? 's' : ''}` : ''}`}
-            className={'ds' + (d === day ? ' on' : '') + (d === t ? ' is-today' : '') + (complete ? ' done' : '')}
-            onClick={() => onPick(d)}
-          >
-            <span className="ds-wd">{wd}</span>
-            <span className="ds-dot">
-              {complete
-                ? <svg width="14" height="14" viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 5" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                : parseDate(d).getDate()}
-            </span>
-            <span className="ds-dots">{Array.from({ length: Math.min(n, 3) }, (_, i) => <i key={i} />)}</span>
-          </button>
-        );
-      })}
+    <div className="week-nav">
+      <div className="week-nav-head">
+        <span className="week-nav-label">{label}</span>
+        {weekGap !== 0 && <button className="week-nav-today" onClick={backToToday}>Aujourd'hui</button>}
+        <button className="icon-btn week-nav-arrow" onClick={() => shiftWeek(-1)} aria-label="Semaine précédente"><ChevronLeft size={17} /></button>
+        <button className="icon-btn week-nav-arrow" onClick={() => shiftWeek(1)} aria-label="Semaine suivante"><ChevronRight size={17} /></button>
+      </div>
+      <div
+        key={monday}
+        className={'day-strip' + (dir ? ` slide-${dir}` : '')}
+        role="tablist"
+        onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+        onTouchEnd={(e) => {
+          const st = touch.current; touch.current = null;
+          if (!st) return;
+          const dx = e.changedTouches[0].clientX - st.x, dy = e.changedTouches[0].clientY - st.y;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) shiftWeek(dx > 0 ? -1 : 1);
+        }}
+      >
+        {days.map((d) => {
+          const past = d < t;
+          const n = openTasksFor(s.tasks, d).length;
+          // journée bouclée : tout ce qui était prévu (habitudes + tâches) est fait
+          const habits = s.habits.filter((h) => !h.archived && habitDueOn(h, d));
+          const doneTasks = s.tasks.filter((x) => doneOn(x, d)).length;
+          const total = n + habits.length + doneTasks;
+          const achieved = habits.filter((h) => isHabitDone(h, d)).length + doneTasks;
+          const complete = total > 0 && achieved === total;
+          // jour passé pas bouclé : on montre ce qui a été fait (arc de progression)
+          const partial = past && !complete && total > 0;
+          const pct = total ? achieved / total : 0;
+          const wd = parseDate(d).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '');
+          return (
+            <button
+              key={d}
+              role="tab"
+              aria-selected={d === day}
+              aria-label={`${dayShort(d)} ${parseDate(d).getDate()}${complete ? ', journée terminée' : partial ? `, ${achieved} sur ${total} faits` : n ? `, ${n} tâche${n > 1 ? 's' : ''}` : ''}`}
+              className={'ds' + (d === day ? ' on' : '') + (d === t ? ' is-today' : '') + (complete ? ' done' : '') + (past ? ' past' : '') + (partial ? ' partial' : '')}
+              style={partial ? ({ '--p': pct } as CSSProperties) : undefined}
+              onClick={() => onPick(d)}
+            >
+              <span className="ds-wd">{wd}</span>
+              <span className="ds-dot">
+                {complete
+                  ? <svg width="14" height="14" viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 5" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  : parseDate(d).getDate()}
+              </span>
+              <span className="ds-dots">{past ? null : Array.from({ length: Math.min(n, 3) }, (_, i) => <i key={i} />)}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
