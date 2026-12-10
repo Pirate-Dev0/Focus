@@ -87,21 +87,6 @@ export interface Habit {
   archived: boolean;
 }
 
-export interface Exercise { id: string; name: string; group: string }
-export interface Routine { id: string; name: string; exerciseIds: string[] }
-export interface WorkSet { w: number; r: number }
-export interface WorkoutEntry { exerciseId: string; sets: WorkSet[] }
-export interface Workout {
-  id: string;
-  date: string;
-  name: string;
-  routineId?: string;
-  entries: WorkoutEntry[];
-  startedAt: number;
-  finishedAt?: number;
-  note?: string;
-}
-
 export interface Expense {
   id: string;
   name: string;
@@ -193,10 +178,6 @@ export interface State {
   projects: Project[];
   tasks: Task[];
   habits: Habit[];
-  exercises: Exercise[];
-  routines: Routine[];
-  workouts: Workout[];
-  bodyWeights: { date: string; kg: number }[];
   expenses: Expense[];
   vinted: VintedItem[];
   mrrHistory: { date: string; total: number }[];

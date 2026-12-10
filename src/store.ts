@@ -11,6 +11,9 @@ let onLocalChange: ((s: State) => void) | null = null;
 export function migrate(raw: any): State {
   const base = seed();
   if (!raw || typeof raw !== 'object') return base;
+  // ancienne partie Salle retirée : on nettoie ses données de l'état synchronisé
+  const { exercises: _ex, routines: _ro, workouts: _wo, bodyWeights: _bw, ...rest } = raw;
+  raw = rest;
   return {
     ...base,
     ...raw,

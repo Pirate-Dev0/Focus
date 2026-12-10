@@ -1,34 +1,8 @@
-import type { State, Exercise, Habit } from './types';
+import type { State, Habit } from './types';
 import { uid } from './utils';
 
 // Données de départ importées depuis le Notion « QG — Lock In » (9 nov. 2026)
 export function seed(): State {
-  const ex = (name: string, group: string): Exercise => ({ id: uid(), name, group });
-  const exercises: Exercise[] = [
-    ex('Développé couché', 'Pecs'),
-    ex('Développé incliné haltères', 'Pecs'),
-    ex('Écarté poulie', 'Pecs'),
-    ex('Dips', 'Pecs'),
-    ex('Développé militaire', 'Épaules'),
-    ex('Élévations latérales', 'Épaules'),
-    ex('Face pull', 'Épaules'),
-    ex('Extension triceps poulie', 'Triceps'),
-    ex('Barre au front', 'Triceps'),
-    ex('Tractions', 'Dos'),
-    ex('Rowing barre', 'Dos'),
-    ex('Tirage vertical', 'Dos'),
-    ex('Rowing haltère', 'Dos'),
-    ex('Curl biceps barre', 'Biceps'),
-    ex('Curl marteau', 'Biceps'),
-    ex('Squat', 'Jambes'),
-    ex('Presse à cuisses', 'Jambes'),
-    ex('Soulevé de terre roumain', 'Jambes'),
-    ex('Leg curl', 'Jambes'),
-    ex('Leg extension', 'Jambes'),
-    ex('Mollets debout', 'Jambes')
-  ];
-  const byName = (n: string) => exercises.find((e) => e.name === n)!.id;
-
   const habit = (
     name: string,
     opts: Partial<Habit> = {},
@@ -79,14 +53,6 @@ export function seed(): State {
       habit('Lire 20 min', { emoji: '📚', kind: 'numeric', targetValue: 20, unit: 'min', step: 10, timeOfDay: 'evening', reminderTime: '21:30' }),
       habit('Au lit avant minuit', { emoji: '💤', timeOfDay: 'evening', reminderTime: '23:30' })
     ],
-    exercises,
-    routines: [
-      { id: uid(), name: 'Push', exerciseIds: ['Développé couché', 'Développé incliné haltères', 'Développé militaire', 'Élévations latérales', 'Extension triceps poulie'].map(byName) },
-      { id: uid(), name: 'Pull', exerciseIds: ['Tractions', 'Rowing barre', 'Tirage vertical', 'Face pull', 'Curl biceps barre', 'Curl marteau'].map(byName) },
-      { id: uid(), name: 'Legs', exerciseIds: ['Squat', 'Presse à cuisses', 'Soulevé de terre roumain', 'Leg curl', 'Mollets debout'].map(byName) }
-    ],
-    workouts: [],
-    bodyWeights: [],
     expenses: [],
     vinted: [],
     mrrHistory: [],

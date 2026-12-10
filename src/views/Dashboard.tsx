@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock, Dumbbell, Eye, EyeOff, Flame, FolderKanban, Plus, Settings, SlidersHorizontal, Snowflake, Wallet, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock, Eye, EyeOff, Flame, FolderKanban, Plus, Settings, SlidersHorizontal, Snowflake, Wallet, Zap } from 'lucide-react';
 import { update, useAppState } from '../store';
 import { go } from '../router';
 import { Field, NumInput, Progress, Sheet, Sparkline } from '../components/ui';
@@ -515,10 +515,6 @@ function OverviewSection() {
   const vs = vintedStats(s.vinted);
   const habitsToday = s.habits.filter((h) => !h.archived && habitDueOn(h, t));
   const habitsDone = habitsToday.filter((h) => h.done.includes(t)).length;
-  const lastWorkout = [...s.workouts].filter((w) => w.finishedAt).sort((a, b) => b.date.localeCompare(a.date))[0];
-  const weight = s.bodyWeights[s.bodyWeights.length - 1];
-  const weekAgo = s.bodyWeights.filter((b) => daysBetween(b.date, t) >= 7).slice(-1)[0];
-  const workoutsMonth = s.workouts.filter((w) => w.finishedAt && w.date.startsWith(t.slice(0, 7))).length;
   const activeProjects = s.projects.filter((p) => !p.archived && p.status !== 'termine' && p.name !== 'Général');
   const openCount = (pid: string) => s.tasks.filter((x) => x.projectId === pid && x.status !== 'done').length;
 
@@ -534,9 +530,6 @@ function OverviewSection() {
           </div>
           <div>
             <div className="kv"><span>Meilleure série</span><span>{Math.max(0, ...s.habits.filter((h) => !h.archived).map(habitStreak))} j</span></div>
-            <div className="kv"><span>Séances ce mois</span><span>{workoutsMonth}</span></div>
-            <div className="kv"><span>Dernière séance</span><span>{lastWorkout ? `${lastWorkout.name} · ${fmtDate(lastWorkout.date)}` : '—'}</span></div>
-            <div className="kv"><span>Poids</span><span>{weight ? `${num(weight.kg)} kg${weekAgo ? ` (${weight.kg - weekAgo.kg >= 0 ? '+' : ''}${num(weight.kg - weekAgo.kg)})` : ''}` : '—'}</span></div>
           </div>
         </button>
 
@@ -575,11 +568,6 @@ function OverviewSection() {
           </div>
         </button>
       </div>
-      {!lastWorkout && s.workouts.length === 0 && (
-        <button className="card card-click card-pad row" style={{ marginTop: 12, display: 'flex' }} onClick={() => go('life/salle')}>
-          <Dumbbell size={16} /> <span className="grow">Démarre ta première séance pour suivre tes charges</span> <ArrowUpRight size={15} className="faint" />
-        </button>
-      )}
     </section>
   );
 }

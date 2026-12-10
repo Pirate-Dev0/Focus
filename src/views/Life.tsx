@@ -2,33 +2,23 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { BarChart3, Bell, Check, ChevronDown, ChevronRight, Clock, Flame, Hash, Minus, Moon, Plus, Search, Shapes, Snowflake, Sun, Sunrise, Trash2, X } from 'lucide-react';
 import { HABIT_ICONS, HabitGlyph, ICON_BY_NAME, ICON_CATS, habitGlyphKind, searchIcons, type IconCat } from '../components/habitIcons';
 import { update, useAppState } from '../store';
-import { go } from '../router';
 import { ChipScroll, NumInput, Segmented, Sheet, Empty, toast } from '../components/ui';
 import type { Habit, HabitFrequencyType, HabitKind, TimeOfDay } from '../types';
 import { addDays, DAYS_SHORT, habitDueOn, habitStreak, haptic, isHabitDone, parseDate, today, uid } from '../utils';
 import { setHabitProgress, toggleHabitFreeze } from '../actions';
-import Gym from './Gym';
 
 const EMOJI_PRESETS = ['💧', '📚', '🏋️', '🏃', '🧘', '💻', '🥗', '💤', '✍️', '🎯', '🍎', '☀️', '🚶', '💊'];
 
-export default function Life({ tab }: { tab?: string }) {
-  const current = tab === 'salle' ? 'salle' : 'habitudes';
+export default function Life(_props: { tab?: string }) {
   return (
     <>
       <div className="page-head">
         <div>
           <h1 className="page-title">Life</h1>
-          <div className="page-sub">Tes habitudes et ta progression à la salle.</div>
+          <div className="page-sub">Tes habitudes au quotidien.</div>
         </div>
       </div>
-      <div style={{ marginBottom: 18 }}>
-        <Segmented
-          value={current}
-          onChange={(v) => go('life/' + v)}
-          options={[{ value: 'habitudes', label: 'Habitudes' }, { value: 'salle', label: 'Salle' }]}
-        />
-      </div>
-      {current === 'habitudes' ? <Habits /> : <Gym />}
+      <Habits />
     </>
   );
 }

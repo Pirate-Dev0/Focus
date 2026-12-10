@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { CalendarDays, CheckSquare, Clock, Receipt, Repeat, Scale, Shirt, X } from 'lucide-react';
+import { CalendarDays, CheckSquare, Clock, Receipt, Repeat, Shirt, X } from 'lucide-react';
 import { getState, update, useAppState } from '../store';
 import { ChipScroll, NumInput, Segmented, Sheet, toast, PriorityIcon } from './ui';
 import type { Priority, RecurrenceFreq } from '../types';
 import { addDays, fmtDate, haptic, PRIORITY_LABEL, today, uid } from '../utils';
 import { addTaskFromText, projectFromTag } from '../actions';
 
-type Kind = 'task' | 'expense' | 'vinted' | 'weight';
+type Kind = 'task' | 'expense' | 'vinted';
 
 export const EXPENSE_CATS = ['Outils & SaaS', 'Hébergement', 'Abonnements perso', 'Bouffe', 'Salle & santé', 'Transport', 'Fringues', 'Sorties', 'Autre'];
 export const VINTED_CATS = ['Vêtements', 'Chaussures', 'Accessoires', 'Électronique', 'Autre'];
@@ -33,8 +33,6 @@ export function QuickAdd({ open, onClose, defaultProject, defaultDue }: { open: 
   const [vBuy, setVBuy] = useState<number>(0);
   const [vTarget, setVTarget] = useState<number>(0);
   const [vCat, setVCat] = useState(VINTED_CATS[0]);
-  // poids
-  const [kg, setKg] = useState<number>(0);
 
   const firstRef = useRef<HTMLInputElement>(null);
   // « #wake » dans le titre → le projet WakeTap s'allume
@@ -46,8 +44,6 @@ export function QuickAdd({ open, onClose, defaultProject, defaultDue }: { open: 
     setKind('task');
     setProjectId(defaultProject || st.projects.find((p) => p.name === 'Général')?.id || st.projects[0]?.id || '');
     setTitle(''); setDue(defaultDue || ''); setDueTime(''); setPrio('none'); setRec('none'); setName(''); setAmount(0); setVName(''); setVBuy(0); setVTarget(0);
-    const last = st.bodyWeights[st.bodyWeights.length - 1];
-    setKg(last?.kg || 0);
     // le clavier a déjà été ouvert par le tap sur « + » (primeKeyboard) : on passe le focus au vrai champ
     requestAnimationFrame(() => firstRef.current?.focus({ preventScroll: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -55,7 +51,7 @@ export function QuickAdd({ open, onClose, defaultProject, defaultDue }: { open: 
 
   // changer de type garde le clavier ouvert sur le bon champ
   useEffect(() => {
-    if (open && kind !== 'weight') requestAnimationFrame(() => firstRef.current?.focus({ preventScroll: true }));
+    if (open) requestAnimationFrame(() => firstRef.current?.focus({ preventScroll: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind]);
 
@@ -76,22 +72,12 @@ export function QuickAdd({ open, onClose, defaultProject, defaultDue }: { open: 
         d.expenses.push({ id: uid(), name: name.trim(), amount, category: cat, kind: freq, date: today(), active: true });
       });
       toast(freq === 'mensuel' ? 'Abonnement ajouté' : 'Dépense ajoutée');
-    } else if (kind === 'vinted') {
+    } else {
       if (!vName.trim()) return;
       update((d) => {
         d.vinted.unshift({ id: uid(), name: vName.trim(), category: vCat, status: 'achete', buyPrice: vBuy, buyFees: 0, targetPrice: vTarget || undefined, sellFees: 0, buyDate: today() });
       });
       toast('Article ajouté');
-    } else {
-      if (!kg) return;
-      update((d) => {
-        const t = today();
-        const ex = d.bodyWeights.find((b) => b.date === t);
-        if (ex) ex.kg = kg;
-        else d.bodyWeights.push({ date: t, kg });
-        d.bodyWeights.sort((a, b) => a.date.localeCompare(b.date));
-      });
-      toast('Poids enregistré');
     }
     haptic();
     onClose();
@@ -119,8 +105,7 @@ export function QuickAdd({ open, onClose, defaultProject, defaultDue }: { open: 
     { f: 'monthly', l: 'Chaque mois' }
   ];
   const margin = vBuy && vTarget ? vTarget - vBuy : 0;
-  const lastKg = s.bodyWeights[s.bodyWeights.length - 1];
-  const canSubmit = kind === 'task' ? Boolean(title.trim()) : kind === 'expense' ? Boolean(name.trim() && amount) : kind === 'vinted' ? Boolean(vName.trim()) : Boolean(kg);
+  const canSubmit = kind === 'task' ? Boolean(title.trim()) : kind === 'expense' ? Boolean(name.trim() && amount) : Boolean(vName.trim());
   const pill = (on: boolean) => 'hs-pill' + (on ? ' solid on' : '');
 
   return (
@@ -133,8 +118,7 @@ export function QuickAdd({ open, onClose, defaultProject, defaultDue }: { open: 
           options={[
             { value: 'task', label: <><CheckSquare size={14} /> Tâche</> },
             { value: 'expense', label: <><Receipt size={14} /> Dépense</> },
-            { value: 'vinted', label: <><Shirt size={14} /> Vinted</> },
-            { value: 'weight', label: <><Scale size={14} /> Poids</> }
+            { value: 'vinted', label: <><Shirt size={14} /> Vinted</> }
           ]}
         />
 
@@ -271,18 +255,6 @@ export function QuickAdd({ open, onClose, defaultProject, defaultDue }: { open: 
             </>
           )}
 
-          {kind === 'weight' && (
-            <section className="hs-sec qa-weight">
-              <div className="hs-label">Poids du jour</div>
-              <div className="qa-unit">
-                <NumInput autoFocus value={kg || null} onChange={setKg} placeholder="70,5" className="input qa-big" />
-                <span>kg</span>
-              </div>
-              {lastKg && (
-                <div className="hs-hint">Dernière pesée : {lastKg.kg.toLocaleString('fr-FR')} kg · {fmtDate(lastKg.date).toLowerCase()}</div>
-              )}
-            </section>
-          )}
         </div>
 
         <button className="btn btn-primary btn-lg btn-block qa-submit" disabled={!canSubmit} onClick={submit}>Ajouter</button>
