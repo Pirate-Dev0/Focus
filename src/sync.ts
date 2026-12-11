@@ -75,13 +75,26 @@ function gh(c: GhConfig, path: string, init: RequestInit = {}) {
 
 let sha: string | null = null;
 
+// Erreur lisible : on garde le message renvoyé par GitHub (sinon « GitHub 400 » ne dit rien)
+async function ghError(res: Response, what: string) {
+  let msg = '';
+  try {
+    const j = await res.clone().json();
+    msg = [j.message, ...(Array.isArray(j.errors) ? j.errors.map((e: any) => e.message || e.code) : [])].filter(Boolean).join(' · ');
+  } catch {
+    try { msg = (await res.text()).slice(0, 160); } catch {}
+  }
+  console.error(`[Focus] ${what} → GitHub ${res.status}`, msg);
+  return new Error(`GitHub ${res.status} (${what})${msg ? ' : ' + msg : ''}`);
+}
+
 async function readRemote(c: GhConfig): Promise<State | null> {
   const res = await gh(c, `/contents/data.json?ref=${encodeURIComponent(c.branch)}`);
   if (res.status === 404) {
     sha = null;
     return null;
   }
-  if (!res.ok) throw new Error(`GitHub ${res.status}`);
+  if (!res.ok) throw await ghError(res, 'lecture');
   const j = await res.json();
   sha = j.sha;
   return migrate(JSON.parse(b64decode(j.content)));
@@ -106,7 +119,7 @@ async function writeRemote(c: GhConfig, s: State, retry = true): Promise<void> {
     }
     return writeRemote(c, getState(), false);
   }
-  if (!res.ok) throw new Error(`GitHub ${res.status}`);
+  if (!res.ok) throw await ghError(res, 'écriture');
   const j = await res.json();
   sha = j.content.sha;
 }
@@ -196,7 +209,7 @@ export async function refreshUsage() {
     body: JSON.stringify({ ref: c.branch, inputs: { test: 'false' } })
   });
   if (res.status === 403) throw new Error("Le token n'a pas la permission Actions : Read and write.");
-  if (!res.ok) throw new Error(`GitHub ${res.status}`);
+  if (!res.ok) throw await ghError(res, 'Action');
 }
 
 /* ---------- Boîte de réception de Claude (inbox/*.json) ----------
@@ -468,5 +481,5 @@ export async function testPush() {
   });
   if (res.status === 403) throw new Error("Le token n'a pas la permission Actions : Read and write.");
   if (res.status === 404) throw new Error('Workflow notify.yml introuvable dans le repo de données.');
-  if (!res.ok) throw new Error(`GitHub ${res.status}`);
+  if (!res.ok) throw await ghError(res, 'Action test');
 }
