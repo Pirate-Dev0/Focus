@@ -2,7 +2,7 @@ import { produce } from 'immer';
 import { useSyncExternalStore } from 'react';
 import type { State } from './types';
 import { seed } from './seed';
-import { mrrTotal, today } from './utils';
+import { habitFirstDay, mrrTotal, today } from './utils';
 
 const KEY = 'focus.state.v1';
 const listeners = new Set<() => void>();
@@ -14,6 +14,10 @@ export function migrate(raw: any): State {
   // ancienne partie Salle retirée : on nettoie ses données de l'état synchronisé
   const { exercises: _ex, routines: _ro, workouts: _wo, bodyWeights: _bw, ...rest } = raw;
   raw = rest;
+  // habitudes créées avant l'ajout de startDate : on part de leur première trace
+  if (Array.isArray(raw.habits)) {
+    raw.habits = raw.habits.map((h: any) => (h && !h.startDate ? { ...h, startDate: habitFirstDay(h) } : h));
+  }
   return {
     ...base,
     ...raw,

@@ -374,6 +374,7 @@ function HabitSheet({ habit, defaultColor, onClose }: { habit: Habit | 'new' | n
         d.habits.push({
           id: uid(),
           ...payload,
+          startDate: today(),
           done: [],
           values: {},
           freezes: [],

@@ -54,6 +54,8 @@ export function setHabitProgress(habitId: string, date: string, delta: number | 
   update((d) => {
     const h = d.habits.find((x) => x.id === habitId);
     if (!h) return;
+    // valider un jour avant la création fait remonter le début de l'habitude
+    if (h.startDate && date < h.startDate) h.startDate = date;
     if (h.kind === 'numeric') {
       h.values ||= {};
       const cur = h.values[date] || 0;

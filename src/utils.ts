@@ -123,6 +123,8 @@ export const isHabitDone = (h: Habit, date: string) => {
 };
 
 export const habitDueOn = (h: Habit, date: string) => {
+  // une habitude n'existe pas avant le jour où elle a été créée
+  if (h.startDate && date < h.startDate) return false;
   if (h.frequencyType === 'times_per_week') return true;
   return h.days.includes(parseDate(date).getDay());
 };
@@ -245,4 +247,10 @@ export function dayShort(day: string) {
   if (diff === 0) return 'Auj.';
   if (diff === 1) return 'Dem.';
   return parseDate(day).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '');
+}
+
+// Premier jour où l'habitude a une trace (validation, progression ou joker), sinon aujourd'hui
+export function habitFirstDay(h: Habit): string {
+  const dates = [...(h.done || []), ...Object.keys(h.values || {}), ...(h.freezes || [])].filter(Boolean).sort();
+  return dates[0] || today();
 }

@@ -84,6 +84,7 @@ export interface Habit {
   freezes?: string[]; // dates où un joker/freeze a été utilisé
   streakGoal?: number; // ex: 30 jours
   done: string[]; // dates YYYY-MM-DD validées
+  startDate?: string; // YYYY-MM-DD : jour de création, l'habitude ne compte pas avant
   archived: boolean;
 }
 
