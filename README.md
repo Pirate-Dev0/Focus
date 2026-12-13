@@ -82,6 +82,7 @@ Coût : environ 550 minutes d'Actions par mois, alors que le compte gratuit en d
 | | |
 |---|---|
 | **Aujourd'hui** (accueil) | Bande des 7 prochains jours, tâches du jour en premier (en retard, du jour, en cours, urgentes), ajout direct dans la liste (`#projet` pour choisir le projet), habitudes en tuiles, objectif principal (jauge auto = somme du MRR), à venir sur 14 jours, résumé Life · Portefeuille · Projets. Sections réordonnables / masquables (**Personnaliser l'accueil**) |
+| **Dépôt de Claude** (accueil) | Ce que Claude prépare pour toi (ex. la pub STD35 du jour) : la vidéo, sa description avec un bouton **Copier**, et **Enregistrer** (feuille de partage iPhone → Enregistrer la vidéo / TikTok / Instagram). Claude pousse `depot/index.json` + `depot/<id>.mp4` dans `focus-data` ; l'app ne fait que lire |
 | **Gestes iPhone** | Glisser une tâche → pour la terminer, ← pour la reporter à demain (avec « Annuler »). Glisser une fenêtre vers le bas pour la fermer. Re-taper l'onglet actif remonte en haut. Chaque onglet garde sa page et sa position |
 | **Life → Habitudes** | Grille de la semaine, jours au choix par habitude, séries 🔥 |
 | **Portefeuille** | MRR par projet + historique, abonnements déduits pour le net mensuel, dépenses ponctuelles par mois, **Vinted séparé** (solde, bénéfice, marge, stock immobilisé) |
