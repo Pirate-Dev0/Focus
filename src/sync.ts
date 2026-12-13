@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import { getState, migrate, setLocalChangeHandler, setState, update } from './store';
 import type { AgentAction, State, Task } from './types';
 import { inboxActions, inboxTasks } from './inbox';
+import { readDepot } from './depot';
 import { toast } from './components/ui';
 import { go } from './router';
 
@@ -366,6 +367,7 @@ export function pull() {
       setStatus(navigator.onLine ? 'error' : 'offline', e.message);
     }
     void readUsage(c);
+    void readDepot(c);
     if (status === 'synced') await readInbox(c);
   });
 }

@@ -114,7 +114,7 @@ export interface VintedItem {
   link?: string;
 }
 
-export type HomeSection = 'tasks' | 'habits' | 'goal' | 'upcoming' | 'overview';
+export type HomeSection = 'depot' | 'tasks' | 'habits' | 'goal' | 'upcoming' | 'overview';
 
 export type AiServiceUnit = 'tokens' | 'credits' | 'chars' | 'usd';
 

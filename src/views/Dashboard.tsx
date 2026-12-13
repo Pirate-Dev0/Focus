@@ -6,6 +6,7 @@ import { go } from '../router';
 import { Field, NumInput, Progress, Sheet, Sparkline } from '../components/ui';
 import { TaskSheet } from '../components/TaskSheet';
 import { TaskRow } from '../components/TaskRow';
+import { DepotSection } from '../components/DepotSection';
 import { HabitGlyph, habitGlyphKind } from '../components/habitIcons';
 import { SyncBadge } from '../App';
 import { isConnected } from '../sync';
@@ -18,6 +19,7 @@ import {
 
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 const SECTION_LABEL: Record<HomeSection, string> = {
+  depot: 'Dépôt de Claude',
   tasks: 'Tâches du jour',
   habits: 'Habitudes',
   goal: 'Objectif principal',
@@ -26,11 +28,17 @@ const SECTION_LABEL: Record<HomeSection, string> = {
 };
 const swipeLearned = () => { try { return localStorage.getItem('focus.swipeLearned') === '1'; } catch { return false; } };
 // L'objectif n'est plus dans la liste : il est fixé tout en haut, au-dessus des jours.
-const DEFAULT_ORDER: HomeSection[] = ['tasks', 'habits', 'upcoming', 'overview'];
+const DEFAULT_ORDER: HomeSection[] = ['depot', 'tasks', 'habits', 'upcoming', 'overview'];
 
 export function homeLayout(s: State) {
   const h = s.settings.home;
-  const order = [...(h?.order || []).filter((x) => DEFAULT_ORDER.includes(x)), ...DEFAULT_ORDER.filter((x) => !h?.order?.includes(x))];
+  const order = (h?.order || []).filter((x) => DEFAULT_ORDER.includes(x));
+  // une section ajoutée après coup (ex. « Dépôt de Claude ») prend sa place par défaut, pas la dernière
+  DEFAULT_ORDER.forEach((x, i) => {
+    if (order.includes(x)) return;
+    const before = DEFAULT_ORDER.slice(i + 1).find((y) => order.includes(y));
+    order.splice(before ? order.indexOf(before) : order.length, 0, x);
+  });
   return { order, hidden: h?.hidden || [] };
 }
 
@@ -62,6 +70,7 @@ export default function Dashboard() {
     : gap > 0 ? `Dans ${gap} jours` : `Il y a ${-gap} jour${gap < -1 ? 's' : ''}`;
 
   const sections: Record<HomeSection, JSX.Element | null> = {
+    depot: isToday ? <DepotSection key="depot" /> : null,
     tasks: <TasksSection key="tasks" day={day} open={open} done={doneToday} onOpen={setOpenTask} projectName={projectName} />,
     habits: habitsDue.length ? <HabitsSection key="habits" day={day} /> : null,
     goal: null,
